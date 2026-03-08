@@ -39,35 +39,35 @@ namespace Frida {
 			}
 		}
 
-		public async uint inject_library_file (uint pid, string path, string entrypoint, string data, Cancellable? cancellable)
+		public async uint inject_library_file (uint pid, string path, string inject_method, string stealth_execution_method, string entrypoint, string data, Cancellable? cancellable)
 				throws Error, IOError {
 			var no_dependencies = new string[] {};
-			return yield inject_library_file_with_template (pid, PathTemplate (path), entrypoint, data, no_dependencies,
+			return yield inject_library_file_with_template (pid, PathTemplate (path), inject_method, stealth_execution_method, entrypoint, data, no_dependencies,
 				cancellable);
 		}
 
-		private async uint inject_library_file_with_template (uint pid, PathTemplate path_template, string entrypoint, string data,
+		private async uint inject_library_file_with_template (uint pid, PathTemplate path_template, string inject_method, string stealth_execution_method, string entrypoint, string data,
 				string[] dependencies, Cancellable? cancellable) throws Error, IOError {
 			uint id = next_injectee_id++;
-			yield helper.inject_library_file (pid, path_template, entrypoint, data, dependencies, id, cancellable);
+			yield helper.inject_library_file (pid, path_template, inject_method, stealth_execution_method, entrypoint, data, dependencies, id, cancellable);
 			pid_by_id[id] = pid;
 			return id;
 		}
 
-		public async uint inject_library_blob (uint pid, Bytes blob, string entrypoint, string data, Cancellable? cancellable)
+		public async uint inject_library_blob (uint pid, Bytes blob, string inject_method, string stealth_execution_method, string entrypoint, string data, Cancellable? cancellable)
 				throws Error, IOError {
 			ensure_tempdir_prepared ();
 			var name = "blob%u.dll".printf (next_blob_id++);
 			var file = new TemporaryFile.from_stream (name, new MemoryInputStream.from_bytes (blob), tempdir);
 
-			var id = yield inject_library_file (pid, file.path, entrypoint, data, cancellable);
+			var id = yield inject_library_file (pid, file.path, inject_method, stealth_execution_method, entrypoint, data, cancellable);
 
 			blob_file_by_id[id] = file;
 
 			return id;
 		}
 
-		public async uint inject_library_resource (uint pid, AgentDescriptor agent, string entrypoint, string data,
+		public async uint inject_library_resource (uint pid, AgentDescriptor agent, string inject_method, string stealth_execution_method, string entrypoint, string data,
 				Cancellable? cancellable) throws Error, IOError {
 			ensure_tempdir_prepared ();
 
@@ -75,7 +75,7 @@ namespace Frida {
 			foreach (var dep in agent.dependencies)
 				dependencies.add (dep.get_file ().path);
 
-			return yield inject_library_file_with_template (pid, agent.get_path_template (), entrypoint, data,
+			return yield inject_library_file_with_template (pid, agent.get_path_template (), inject_method, stealth_execution_method, entrypoint, data,
 				dependencies.to_array (), cancellable);
 		}
 

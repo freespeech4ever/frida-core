@@ -153,12 +153,12 @@ namespace Frida {
 			return true;
 		}
 
-		public async void inject_library_file (uint pid, PathTemplate path_template, string entrypoint, string data,
+		public async void inject_library_file (uint pid, PathTemplate path_template, string inject_method, string stealth_execution_method, string entrypoint, string data,
 				string[] dependencies, uint id, Cancellable? cancellable) throws Error, IOError {
 			try {
 				foreach (var helper in helpers) {
 					if (yield helper.proxy.can_handle_target (pid, cancellable)) {
-						yield helper.proxy.inject_library_file (pid, path_template, entrypoint, data, dependencies,
+						yield helper.proxy.inject_library_file (pid, path_template, inject_method, stealth_execution_method, entrypoint, data, dependencies,
 							id, cancellable);
 						return;
 					}
@@ -288,9 +288,9 @@ namespace Frida {
 			return cpu_type_from_pid (pid) == Gum.NATIVE_CPU;
 		}
 
-		public async void inject_library_file (uint pid, PathTemplate path_template, string entrypoint, string data,
+		public async void inject_library_file (uint pid, PathTemplate path_template, string inject_method, string stealth_execution_method, string entrypoint, string data,
 				string[] dependencies, uint id, Cancellable? cancellable) throws Error, IOError {
-			yield backend.inject_library_file (pid, path_template, entrypoint, data, dependencies, id, cancellable);
+			yield backend.inject_library_file (pid, path_template, inject_method, stealth_execution_method, entrypoint, data, dependencies, id, cancellable);
 		}
 
 		private void on_backend_uninjected (uint id) {

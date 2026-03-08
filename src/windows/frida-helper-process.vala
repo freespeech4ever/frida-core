@@ -53,12 +53,12 @@ namespace Frida {
 			return _resource_store;
 		}
 
-		public async void inject_library_file (uint pid, PathTemplate path_template, string entrypoint, string data,
+		public async void inject_library_file (uint pid, PathTemplate path_template, string inject_method, string stealth_execution_method, string entrypoint, string data,
 				string[] dependencies, uint id, Cancellable? cancellable) throws Error, IOError {
 			bool permission_denied = false;
 			try {
 				if (cpu_type_from_pid (pid) == Gum.NATIVE_CPU) {
-					yield inprocess_backend.inject_library_file (pid, path_template, entrypoint, data, dependencies,
+					yield inprocess_backend.inject_library_file (pid, path_template, inject_method, stealth_execution_method, entrypoint, data, dependencies,
 						id, cancellable);
 					return;
 				}
@@ -73,7 +73,7 @@ namespace Frida {
 				var normal_factory = get_normal_factory ();
 				var normal_helper = yield normal_factory.obtain (cancellable);
 				try {
-					yield normal_helper.inject_library_file (pid, path_template, entrypoint, data, dependencies, id,
+					yield normal_helper.inject_library_file (pid, path_template, inject_method, stealth_execution_method, entrypoint, data, dependencies, id,
 						cancellable);
 					return;
 				} catch (Error e) {
@@ -90,7 +90,7 @@ namespace Frida {
 				throw new Error.PERMISSION_DENIED (
 					"Unable to access process with pid %u from the current user account".printf (pid));
 			}
-			yield elevated_helper.inject_library_file (pid, path_template, entrypoint, data, dependencies, id, cancellable);
+			yield elevated_helper.inject_library_file (pid, path_template, inject_method, stealth_execution_method, entrypoint, data, dependencies, id, cancellable);
 		}
 
 		private void on_uninjected (uint id) {
@@ -346,10 +346,10 @@ namespace Frida {
 			terminated ();
 		}
 
-		public async void inject_library_file (uint pid, PathTemplate path_template, string entrypoint, string data,
+		public async void inject_library_file (uint pid, PathTemplate path_template, string inject_method, string stealth_execution_method, string entrypoint, string data,
 				string[] dependencies, uint id, Cancellable? cancellable) throws Error, IOError {
 			try {
-				yield proxy.inject_library_file (pid, path_template, entrypoint, data, dependencies, id, cancellable);
+				yield proxy.inject_library_file (pid, path_template, inject_method, stealth_execution_method, entrypoint, data, dependencies, id, cancellable);
 				injectee_ids.add (id);
 			} catch (GLib.Error e) {
 				throw_dbus_error (e);

@@ -224,8 +224,12 @@ namespace Frida {
 
 			var stream_request = Pipe.open (t.local_address, cancellable);
 
+			var opts = SessionOptions._deserialize (options);
+			string inject_method = opts.inject_method != null ? opts.inject_method : "default";
+			string stealth_execution_method = opts.stealth_execution_method != null ? opts.stealth_execution_method : "bti";
+
 			var winjector = injector as Winjector;
-			var id = yield winjector.inject_library_resource (pid, agent, "frida_agent_main",
+			var id = yield winjector.inject_library_resource (pid, agent, inject_method, stealth_execution_method, "frida_agent_main",
 				make_agent_parameters (pid, t.remote_address, options), cancellable);
 			injectee_by_pid[pid] = id;
 

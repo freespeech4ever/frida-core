@@ -1375,6 +1375,16 @@ namespace Frida {
 			set;
 		}
 
+		public string? inject_method {
+			get;
+			set;
+		}
+
+		public string? stealth_execution_method {
+			get;
+			set;
+		}
+
 		public HashTable<string, Variant> _serialize () {
 			var dict = make_parameters_dict ();
 
@@ -1386,6 +1396,12 @@ namespace Frida {
 
 			if (emulated_agent_path != null)
 				dict["emulated-agent-path"] = new Variant.string (emulated_agent_path);
+
+			if (inject_method != null)
+				dict["inject-method"] = new Variant.string (inject_method);
+
+			if (stealth_execution_method != null)
+				dict["stealth-execution-method"] = new Variant.string (stealth_execution_method);
 
 			return dict;
 		}
@@ -1412,6 +1428,20 @@ namespace Frida {
 				if (!path.is_of_type (VariantType.STRING))
 					throw new Error.INVALID_ARGUMENT ("The 'emulated-agent-path' option must be a string");
 				options.emulated_agent_path = path.get_string ();
+			}
+
+			Variant? inject_method = dict["inject-method"];
+			if (inject_method != null) {
+				if (!inject_method.is_of_type (VariantType.STRING))
+					throw new Error.INVALID_ARGUMENT ("The 'inject-method' option must be a string");
+				options.inject_method = inject_method.get_string ();
+			}
+
+			Variant? stealth_execution_method = dict["stealth-execution-method"];
+			if (stealth_execution_method != null) {
+				if (!stealth_execution_method.is_of_type (VariantType.STRING))
+					throw new Error.INVALID_ARGUMENT ("The 'stealth-execution-method' option must be a string");
+				options.stealth_execution_method = stealth_execution_method.get_string ();
 			}
 
 			return options;

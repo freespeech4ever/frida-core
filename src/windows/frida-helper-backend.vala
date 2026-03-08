@@ -47,7 +47,7 @@ namespace Frida {
 			asset_dir = null;
 		}
 
-		public async void inject_library_file (uint pid, PathTemplate path_template, string entrypoint, string data,
+		public async void inject_library_file (uint pid, PathTemplate path_template, string inject_method, string stealth_execution_method, string entrypoint, string data,
 				string[] dependencies, uint id, Cancellable? cancellable) throws Error {
 			string path = path_template.expand (arch_name_from_pid (pid));
 
@@ -66,7 +66,7 @@ namespace Frida {
 			}
 
 			void * instance, waitable_thread_handle;
-			_inject_library_file (pid, target_dependent_path, entrypoint, data, out instance, out waitable_thread_handle);
+			_inject_library_file (pid, target_dependent_path, inject_method, stealth_execution_method, entrypoint, data, out instance, out waitable_thread_handle);
 			if (waitable_thread_handle != null) {
 				pending++;
 
@@ -96,7 +96,7 @@ namespace Frida {
 			source.attach (main_context);
 		}
 
-		protected extern static void _inject_library_file (uint32 pid, string path, string entrypoint, string data,
+		protected extern static void _inject_library_file (uint32 pid, string path, string inject_method, string stealth_execution_method, string entrypoint, string data,
 			out void * inject_instance, out void * waitable_thread_handle) throws Error;
 		protected extern static void _free_inject_instance (void * inject_instance, out bool is_resident);
 	}

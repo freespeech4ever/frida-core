@@ -4,7 +4,7 @@ namespace Frida {
 
 		public abstract async void close (Cancellable? cancellable) throws IOError;
 
-		public abstract async void inject_library_file (uint pid, PathTemplate path_template, string entrypoint, string data,
+		public abstract async void inject_library_file (uint pid, PathTemplate path_template, string inject_method, string stealth_execution_method, string entrypoint, string data,
 			string[] dependencies, uint id, Cancellable? cancellable) throws Error, IOError;
 	}
 
@@ -15,7 +15,7 @@ namespace Frida {
 		public abstract async void stop (Cancellable? cancellable) throws GLib.Error;
 
 		public abstract async bool can_handle_target (uint pid, Cancellable? cancellable) throws GLib.Error;
-		public abstract async void inject_library_file (uint pid, PathTemplate path_template, string entrypoint, string data,
+		public abstract async void inject_library_file (uint pid, PathTemplate path_template, string inject_method, string stealth_execution_method, string entrypoint, string data,
 			string[] dependencies, uint id, Cancellable? cancellable) throws GLib.Error;
 	}
 
